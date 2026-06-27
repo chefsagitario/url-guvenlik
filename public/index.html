@@ -105,7 +105,7 @@
       result.textContent = 'Kontrol ediliyor, lutfen bekle...';
 
       try {
-        const res = await fetch('http://localhost:3000/check-url', {
+        const res = await fetch('/check-url', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url })
