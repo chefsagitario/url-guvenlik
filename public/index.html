@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>URL Guvenlik Kontrolu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #1c2940;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .wrap {
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 38px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 18px;
+      letter-spacing: -0.5px;
+    }
+    p.sub {
+      font-size: 16px;
+      color: #aab4c8;
+      margin-bottom: 36px;
+    }
+    .search-box {
+      display: flex;
+      max-width: 560px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    input {
+      flex: 1;
+      height: 52px;
+      border: none;
+      padding: 0 18px;
+      font-size: 15px;
+      color: #111111;
+      outline: none;
+    }
+    button {
+      height: 52px;
+      padding: 0 28px;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #1d4ed8; }
+    button:active { background: #1e40af; }
+    #result {
+      max-width: 560px;
+      margin: 18px auto 0;
+      font-size: 14px;
+      display: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+    .neutral { background: #2a3a56; color: #aab4c8; }
+    .safe { background: #14532d; color: #bbf7d0; }
+    .unsafe { background: #7f1d1d; color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>URL guvenlik kontrolu</h1>
+    <p class="sub">Bu adresin guvenli olup olmadigini ve supheli listelerde olup olmadigini kontrol edin</p>
+
+    <div class="search-box">
+      <input id="url-input" type="text" placeholder="https://ornek.com" />
+      <button id="check-btn">Kontrol et</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    document.getElementById('check-btn').addEventListener('click', async () => {
+      const url = document.getElementById('url-input').value.trim();
+      const result = document.getElementById('result');
+
+      if (!url) {
+        result.style.display = 'block';
+        result.className = 'neutral';
+        result.textContent = 'Once bir URL gir.';
+        return;
+      }
+
+      result.style.display = 'block';
+      result.className = 'neutral';
+      result.textContent = 'Kontrol ediliyor, lutfen bekle...';
+
+      try {
+        const res = await fetch('http://localhost:3000/check-url', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+
+        if (data.safe === true) {
+          result.className = 'safe';
+          result.textContent = 'Bu URL guvenli gorunuyor.';
+        } else if (data.safe === false) {
+          result.className = 'unsafe';
+          const m = data.stats ? (data.stats.malicious + data.stats.suspicious) : '?';
+          result.textContent = 'Tehlikeli olabilir. ' + m + ' motor supheli isaretledi.';
+        } else {
+          result.className = 'neutral';
+          result.textContent = data.message || 'Sonuc alinamadi, tekrar dene.';
+        }
+      } catch (err) {
+        result.className = 'unsafe';
+        result.textContent = 'Sunucuya baglanilamadi. Sunucu calisiyor mu?';
+      }
+    });
+  </script>
+</body>
+</html>
